@@ -1,0 +1,8 @@
+{
+  "name": "redre-portfolio",
+  "private": true,
+  "description": "Портфоліо Олексія Коваленка — розробник і фотограф.",
+  "scripts": {
+    "start": "python3 -m http.server 4173 --bind 0.0.0.0"
+  }
+}
