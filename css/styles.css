@@ -313,6 +313,7 @@ a {
 }
 
 .site-nav a {
+  position: relative;
   text-decoration: none;
   color: var(--muted);
   padding: 8px 12px;
@@ -324,18 +325,80 @@ a {
   font-size: 0.95rem;
 }
 
+.site-nav a::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 7px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--gold), var(--orange));
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
 .site-nav a:hover,
 .site-nav a.is-current {
   color: var(--ink);
   background: rgba(255, 255, 255, 0.05);
 }
 
-.site-nav a.is-current {
-  box-shadow: inset 0 -2px 0 var(--gold);
+.site-nav a:hover::after,
+.site-nav a:focus-visible::after,
+.site-nav a.is-current::after {
+  transform: scaleX(1);
 }
 
 .hero {
+  position: relative;
   padding: 18px 0 28px;
+  isolation: isolate;
+}
+
+.hero-glow {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.hero-grid {
+  position: relative;
+  z-index: 1;
+}
+
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(34px);
+  opacity: 0.7;
+  will-change: transform;
+}
+
+.orb-a {
+  width: 220px;
+  height: 220px;
+  left: 8%;
+  top: 18%;
+  background: rgba(255, 122, 69, 0.34);
+}
+
+.orb-b {
+  width: 280px;
+  height: 280px;
+  right: 6%;
+  top: -40px;
+  background: rgba(132, 46, 82, 0.55);
+}
+
+.orb-c {
+  width: 180px;
+  height: 180px;
+  left: 42%;
+  bottom: 8%;
+  background: rgba(240, 179, 106, 0.28);
 }
 
 .hero-grid {
@@ -372,8 +435,43 @@ h1 {
   color: #ffb36b;
 }
 
+.cycle {
+  position: relative;
+  display: inline-block;
+  vertical-align: baseline;
+}
+
+.cycle-sizer {
+  visibility: hidden;
+}
+
+.cycle-words {
+  position: absolute;
+  inset: 0;
+}
+
+.cycle-words span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: nowrap;
+  color: #ffb36b;
+  opacity: 0;
+}
+
+.cycle-words span:first-child {
+  opacity: 1;
+}
+
 @supports ((-webkit-background-clip: text) or (background-clip: text)) {
   .tagline {
+    background-image: linear-gradient(100deg, #ffc27a 0%, #ff7a45 48%, #ff6b8a 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .cycle-words span {
     background-image: linear-gradient(100deg, #ffc27a 0%, #ff7a45 48%, #ff6b8a 100%);
     -webkit-background-clip: text;
     background-clip: text;
@@ -1062,6 +1160,134 @@ h3 {
     font-size: 1.25rem;
     padding: 14px 4px;
     border-radius: 12px;
+  }
+}
+
+.cursor-glow {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cursor-glow {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 2;
+    width: 300px;
+    height: 300px;
+    margin: -150px 0 0 -150px;
+    border-radius: 50%;
+    pointer-events: none;
+    background: radial-gradient(circle, rgba(255, 154, 92, 0.2), rgba(255, 107, 138, 0.06) 42%, transparent 70%);
+    opacity: 0;
+    transition: opacity 0.45s ease;
+  }
+
+  .cursor-glow.is-on {
+    opacity: 1;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .card,
+  .shot,
+  .feature {
+    transition: transform 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+  }
+
+  .card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(255, 122, 69, 0.55);
+    box-shadow:
+      0 18px 40px rgba(0, 0, 0, 0.34),
+      0 0 28px rgba(255, 122, 69, 0.16);
+  }
+
+  .shot:hover,
+  .feature:hover {
+    transform: translateY(-4px);
+    border-color: rgba(240, 179, 106, 0.5);
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.32);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .site-nav a::after {
+    transition: transform 0.35s ease;
+  }
+
+  .orb-a {
+    animation: drift 22s ease-in-out infinite alternate;
+  }
+
+  .orb-b {
+    animation: drift 28s ease-in-out infinite alternate-reverse;
+  }
+
+  .orb-c {
+    animation: drift 18s ease-in-out infinite alternate;
+  }
+
+  .cycle-words span {
+    animation: word-cycle 8s ease-in-out infinite;
+  }
+
+  .cycle-words span:nth-child(2) {
+    animation-delay: -4s;
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 0.7s ease, transform 0.7s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+  }
+
+  .reveal.is-in {
+    opacity: 1;
+    transform: none;
+  }
+
+  .hero-main,
+  .hero-side {
+    will-change: transform;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .card.reveal.is-in:hover {
+    transform: translateY(-6px);
+  }
+
+  .shot.reveal.is-in:hover,
+  .feature.reveal.is-in:hover {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes drift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+
+  to {
+    transform: translate3d(26px, -20px, 0);
+  }
+}
+
+@keyframes word-cycle {
+  0%,
+  42% {
+    opacity: 1;
+  }
+
+  50%,
+  92% {
+    opacity: 0;
+  }
+
+  100% {
+    opacity: 1;
   }
 }
 
